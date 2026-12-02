@@ -187,13 +187,18 @@ function TransactionRow({ tx }) {
 
 function TransactionsPage({ transactions, openAdd }) {
   const [filter, setFilter] = useState('All');
-  const filtered = useMemo(() => filter === 'All' ? transactions : transactions.filter(t => t.type === filter.toLowerCase()), [filter, transactions]);
+  const [query, setQuery] = useState('');
+  const filtered = useMemo(() => transactions.filter(t => {
+    const matchesFilter = filter === 'All' || t.type === filter.toLowerCase();
+    const matchesQuery = `${t.title} ${t.account} ${t.category || ''}`.toLowerCase().includes(query.toLowerCase());
+    return matchesFilter && matchesQuery;
+  }), [filter, transactions, query]);
   return <>
-    <Header title="Transactions" right={<button className="icon-button"><SlidersHorizontal size={20} /></button>} />
+    <Header title="Transactions" right={<button className="icon-button" onClick={() => setFilter('All')}><SlidersHorizontal size={20} /></button>} />
     <div className="content">
-      <div className="filter-row"><Search size={17} /><input placeholder="Search transactions" /><button><ListFilter size={18} /></button></div>
+      <div className="filter-row"><Search size={17} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search transactions" /><button onClick={() => setFilter('All')}><ListFilter size={18} /></button></div>
       <div className="tabs">{['All','Income','Expense','Transfer'].map(t => <button key={t} onClick={() => setFilter(t)} className={filter === t ? 'active' : ''}>{t}</button>)}</div>
-      <div className="date-group"><span>Today</span></div>
+      <div className="date-group"><span>{filtered.length} transaction(s)</span></div>
       {filtered.map(tx => <TransactionRow tx={tx} key={tx.id} />)}
       <button className="fab" onClick={openAdd}><Plus /></button>
     </div>
@@ -201,34 +206,38 @@ function TransactionsPage({ transactions, openAdd }) {
 }
 
 function ReconciliationPage({ notify }) {
-  const [result, setResult] = useState(null);
-  const match = () => { setResult('matched'); notify('Transfer confirmed as matched'); };
+  const [data, setData] = useState({ matched: 0, unmatched: 0, duplicates: 0, items: [], duplicatePairs: [] });
+  const refresh = () => fetch('/api/reconciliation').then(r => r.json()).then(setData).catch(() => {});
+  useEffect(refresh, []);
+  const resolve = async (id) => {
+    await fetch(`/api/reconciliation/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'matched' }) });
+    notify('Transfer confirmed as matched'); refresh();
+  };
   return <>
-    <Header title="Reconciliation" right={<button className="icon-button"><SlidersHorizontal size={20} /></button>} />
+    <Header title="Reconciliation" right={<button className="icon-button" onClick={refresh}><SlidersHorizontal size={20} /></button>} />
     <div className="content reconciliation">
-      <div className="reconcile-summary">
-        <div><Check size={17} /><strong>0</strong><span>Matched</span></div>
-        <div><ArrowLeftRight size={17} /><strong>0</strong><span>Unmatched</span></div>
-        <div><CircleDollarSign size={17} /><strong>0</strong><span>Duplicates</span></div>
-      </div>
+      <div className="reconcile-summary"><div><Check size={17} /><strong>{data.matched}</strong><span>Matched</span></div><div><ArrowLeftRight size={17} /><strong>{data.unmatched}</strong><span>Unmatched</span></div><div><CircleDollarSign size={17} /><strong>{data.duplicates}</strong><span>Duplicates</span></div></div>
       <h2>Transactions to review</h2>
-      <p className="helper">No transactions are awaiting reconciliation.</p>
-      <div className="empty-state"><ShieldCheck size={34} /><strong>No reconciliation items</strong><span>Added transactions will appear here for review.</span></div>
+      {data.items.length ? data.items.map(item => <div className="empty-state" key={item.id}><ShieldCheck size={28} /><strong>{item.title}</strong><span>{money(item.amount)} • {item.account_name}</span><button className="primary-btn" onClick={() => resolve(item.id)}>Mark matched</button></div>) : <div className="empty-state"><ShieldCheck size={34} /><strong>No reconciliation items</strong><span>Added transactions will appear here for review.</span></div>}
     </div>
   </>;
 }
 
 function ReportsPage() {
   const [tab, setTab] = useState('Spending');
+  const [report, setReport] = useState({ income: 0, expense: 0, net: 0, categories: {} });
+  useEffect(() => { fetch('/api/reports').then(r => r.json()).then(setReport).catch(() => {}); }, []);
+  const entries = Object.entries(report.categories);
+  const total = entries.reduce((sum, [, value]) => sum + value, 0);
+  const colors = ['#7865dc','#5dcae7','#4a9e73','#e9a06f','#d05d75'];
   return <>
-    <Header title="Reports" />
+    <Header title="Reports" right={<button className="icon-button" onClick={() => window.print()}><ReceiptText size={20} /></button>} />
     <div className="content">
       <div className="tabs report-tabs">{['Spending','Income','Summary'].map(t => <button key={t} onClick={() => setTab(t)} className={tab === t ? 'active' : ''}>{t}</button>)}</div>
       <h2>{tab} Overview</h2>
-      <div className="donut-wrap"><div className="donut empty-donut"><div><strong>TZS</strong><b>0</b></div></div></div>
-      <div className="legend">
-        {[['Bills','0%','#7865dc'],['Purchases','0%','#5dcae7'],['Transport','0%','#4a9e73'],['Other','0%','#e9a06f']].map(([name,pct,color]) => <div key={name}><i style={{background:color}} /><span>{name}</span><strong>{pct}</strong></div>)}
-      </div>
+      {tab === 'Spending' && <><div className="donut-wrap"><div className="donut empty-donut"><div><strong>TZS</strong><b>{report.expense.toLocaleString('en-TZ')}</b></div></div></div><div className="legend">{entries.map(([name,value],i) => <div key={name}><i style={{background:colors[i % colors.length]}} /><span>{name}</span><strong>{total ? `${Math.round(value / total * 100)}%` : '0%'}</strong></div>)}</div></>}
+      {tab === 'Income' && <div className="balance-card"><div><span>Total income</span><strong>{money(report.income)}</strong></div></div>}
+      {tab === 'Summary' && <div className="balance-card"><div><span>Income</span><strong>{money(report.income)}</strong></div><div><span>Expenses</span><strong>{money(report.expense)}</strong></div><div className="balance-net"><span>Net flow</span><strong>{money(report.net)}</strong></div></div>}
     </div>
   </>;
 }
@@ -264,20 +273,43 @@ function BottomNav({ page, setPage }) {
 function AddModal({ close, add }) {
   const [tab, setTab] = useState('manual');
   const [amount, setAmount] = useState('');
+  const [title, setTitle] = useState('');
+  const [account, setAccount] = useState('NMB Bank');
+  const [type, setType] = useState('expense');
+  const [sms, setSms] = useState('');
+  const [message, setMessage] = useState('');
+
   const submit = async () => {
-    if (!amount) return;
-    const payload = { title: 'Manual – Transaction', account: 'NMB Bank', amount: Number(amount), type: Number(amount) > 0 ? 'income' : 'expense' };
+    if (!amount || !title) { setMessage('Enter a title and amount.'); return; }
+    const payload = { title, account, amount: type === 'expense' ? -Math.abs(Number(amount)) : Math.abs(Number(amount)), type };
     const response = await fetch('/api/transactions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    if (response.ok) add({ id: Date.now(), ...payload, time: 'Now', date: 'Today', icon: 'n' });
+    if (response.ok) { add({ id: Date.now(), ...payload, time: 'Now', date: 'Today' }); setMessage('Transaction saved.'); }
   };
+
+  const processSms = async () => {
+    const response = await fetch('/api/transactions/sms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: sms }) });
+    const data = await response.json();
+    if (!response.ok) { setMessage(data.error || 'Unable to process SMS.'); return; }
+    add({ id: data.id, ...data.transaction, date: 'Today', time: 'Now' }); setMessage('SMS transaction extracted.');
+  };
+
+  const importFile = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const rows = text.split(/\r?\n/).slice(1).map(line => { const [title, account, amount, type] = line.split(',').map(value => value?.trim()); return title ? { title, account, amount: Number(amount), type } : null; }).filter(Boolean);
+    const response = await fetch('/api/transactions/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: file.name.endsWith('.csv') ? 'csv' : 'text', rows }) });
+    const data = await response.json();
+    setMessage(response.ok ? `Imported ${data.imported} transaction(s).` : data.error);
+  };
+
   return <div className="modal-backdrop" onClick={close}><div className="add-modal" onClick={e => e.stopPropagation()}>
     <div className="modal-head"><button onClick={close}><X /></button><h2>Add Transactions</h2><span /></div>
-    <div className="add-options">
-      <button className={tab === 'sms' ? 'selected' : ''} onClick={() => setTab('sms')}><span><MessageSquareText /></span><div><strong>Auto Process SMS</strong><small>Scan permitted transaction messages</small></div><i /></button>
-      <button className={tab === 'import' ? 'selected' : ''} onClick={() => setTab('import')}><span><Upload /></span><div><strong>Import from File</strong><small>CSV or text statement</small></div></button>
-      <button className={tab === 'manual' ? 'selected' : ''} onClick={() => setTab('manual')}><span><ScanText /></span><div><strong>Manual Entry</strong><small>Add a transaction manually</small></div></button>
-    </div>
-    {tab === 'manual' && <div className="manual-form"><label>Amount (TZS)</label><input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0" /><button className="primary-btn" onClick={submit}>Save Transaction</button></div>}
+    <div className="add-options"><button className={tab === 'sms' ? 'selected' : ''} onClick={() => setTab('sms')}><span><MessageSquareText /></span><div><strong>Auto Process SMS</strong><small>Extract a TZS transaction message</small></div></button><button className={tab === 'import' ? 'selected' : ''} onClick={() => setTab('import')}><span><Upload /></span><div><strong>Import from File</strong><small>CSV or text statement</small></div></button><button className={tab === 'manual' ? 'selected' : ''} onClick={() => setTab('manual')}><span><ScanText /></span><div><strong>Manual Entry</strong><small>Add a transaction manually</small></div></button></div>
+    {tab === 'manual' && <div className="manual-form"><label>Description</label><input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Market purchase" /><label>Account</label><select value={account} onChange={e => setAccount(e.target.value)}>{accounts.map(a => <option key={a.name}>{a.name}</option>)}</select><label>Type</label><select value={type} onChange={e => setType(e.target.value)}><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option><option value="fee">Fee</option></select><label>Amount (TZS)</label><input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0" /><button className="primary-btn" onClick={submit}>Save Transaction</button></div>}
+    {tab === 'sms' && <div className="manual-form"><label>Paste SMS</label><textarea value={sms} onChange={e => setSms(e.target.value)} placeholder="You paid TZS 12,500 to ..." /><button className="primary-btn" onClick={processSms}>Extract Transaction</button></div>}
+    {tab === 'import' && <div className="manual-form"><label>Choose CSV or text file</label><input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={importFile} /><small>CSV format: title,account,amount,type</small></div>}
+    {message && <div className="auth-error">{message}</div>}
   </div></div>;
 }
 

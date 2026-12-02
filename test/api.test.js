@@ -96,4 +96,40 @@ test('health, registration, login, session, and transactions', async (t) => {
   const rows = await transactions.json();
   assert.equal(rows.length, 1);
   assert.equal(rows[0].title, 'Test expense');
+
+  const sms = await fetch(`${baseUrl}/api/transactions/sms`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', cookie },
+    body: JSON.stringify({ text: 'You paid TZS 12,500 to Market Purchase at 10:30' }),
+  });
+  assert.equal(sms.status, 201, serverOutput);
+  assert.equal((await sms.json()).transaction.category, 'Purchases');
+
+  const imported = await fetch(`${baseUrl}/api/transactions/import`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', cookie },
+    body: JSON.stringify({ source: 'csv', rows: [
+      { title: 'Salary', account: 'NMB Bank', amount: 500000, type: 'income' },
+      { title: 'Bus fare', account: 'Airtel Money', amount: -5000, type: 'expense' },
+    ] }),
+  });
+  assert.equal(imported.status, 201);
+  assert.equal((await imported.json()).imported, 2);
+
+  const reconciliation = await fetch(`${baseUrl}/api/reconciliation`, { headers: { cookie } });
+  assert.equal(reconciliation.status, 200);
+  assert.ok((await reconciliation.json()).unmatched >= 3);
+
+  const reports = await fetch(`${baseUrl}/api/reports`, { headers: { cookie } });
+  assert.equal(reports.status, 200);
+  assert.ok((await reports.json()).transactionCount >= 4);
+
+  const transactionList = await fetch(`${baseUrl}/api/transactions`, { headers: { cookie } });
+  const transactionRows = await transactionList.json();
+  const resolve = await fetch(`${baseUrl}/api/reconciliation/${transactionRows[0].id}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', cookie },
+    body: JSON.stringify({ status: 'matched' }),
+  });
+  assert.equal(resolve.status, 200);
 });
