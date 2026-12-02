@@ -2,7 +2,7 @@ services:
   - type: web
     name: smart-finance-tanzania
     runtime: node
-    plan: free
+    plan: starter
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
