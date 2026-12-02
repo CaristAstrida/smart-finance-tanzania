@@ -1,0 +1,117 @@
+### Smart_Financial_Application_Literature_Review.pdf
+---PAGE 1---
+1
+SMART FINANCIAL APPLICATION
+3. Literature Review
+The increasing use of digital financial services has changed how individuals send, receive and manage
+money. In Tanzania, mobile money services and digital payments have become important channels for
+everyday financial transactions. The Bank of Tanzania (2025) reports continued growth in digital
+financial services, while GSMA (2025) indicates that registered mobile money accounts in Tanzania
+increased from 26 million in 2019 to 53 million in 2023, with transaction volumes exceeding five billion
+in 2023. The widespread use of mobile money alongside conventional bank accounts creates a need for
+individuals to maintain a clear and organised record of financial activities across different providers.
+Personal financial management applications are designed to help users monitor income, expenditure and
+financial activities through digital tools. French, McKillop, and Stewart (2021) found that personal
+finance smartphone applications can support financial knowledge, confidence in financial
+decision-making and financially capable behaviours, including keeping track of finances and managing
+unexpected bills. Similarly, Alenazi and Sas (2025), in their review of budgeting applications, identified
+transaction management, account support, data security and budgeting as important functions of
+personal finance applications. These findings support the development of an application that presents
+users with understandable financial summaries and transaction histories to assist everyday money
+management.
+A key requirement in managing transactions from several financial providers is the ability to collect and
+organise data in a consistent format. Bank and mobile money notifications may describe similar
+transaction events using different message structures and wording. A transaction processing component
+can extract relevant details, validate them and convert them into a common record format before
+categorisation and storage. Alenazi and Sas (2025) highlight the importance of supporting different
+transaction types and account information in budgeting applications. In the proposed Smart Financial
+Application, this requirement is addressed through the extraction of transaction details from permitted
+SMS notifications and user-imported messages or statements, followed by normalisation and
+categorisation.
+Transaction reconciliation and duplicate detection are also important when financial records are
+collected from multiple accounts. Christen (2012) explains that data matching involves identifying
+records that refer to the same real-world entity, while duplicate detection identifies repeated
+representations of the same record. These principles are relevant when a user transfers money between
+their own bank account and mobile money wallet. The outgoing and incoming notifications may
+describe the two sides of one transfer; recording both as independent expenditure and income can distort
+the user's financial position. A reconciliation process can therefore compare transaction attributes such
+as amount, date, account, transaction type and available reference details to identify likely internal
+transfers, detect duplicates and flag unmatched records for user review.
+The handling of personal financial information also requires careful attention to privacy and security.
+Financial records may reveal sensitive details about an individual's income, spending patterns and
+financial relationships. Haggag, Pedace, Pan, and Grundy (2025) discuss privacy concerns and
+regulatory issues associated with financial mobile applications, highlighting the importance of
+appropriate data protection. For this reason, the proposed application adopts an offline-first, on-device
+---PAGE 2---
+2
+approach in which essential processing and storage take place on the user's Android device. The concept
+proposes encrypted local database storage and protected key management, while allowing users to
+control the import or authorised access of their transaction messages.
+Although existing personal finance applications provide transaction tracking and budgeting functions,
+the reviewed literature also identifies the importance of handling multiple account types, transaction
+records and data security. The proposed Smart Financial Application focuses on a related but more
+specific challenge in the Tanzanian context: consolidating bank and mobile money transaction
+notifications, identifying duplicate entries, recognising transfers between a user's own accounts and
+highlighting unmatched transactions. By combining transaction extraction, categorisation, local secure
+storage and explainable reconciliation in one offline-first Android application, the project seeks to
+provide users with a more consistent view of their financial activities across different providers.
+References
+Alenazi, M., & Sas, C. (2025). Creating and managing transactions and budgets: Analysis of marketplace
+descriptions and functionality review of budgeting apps. Interacting with Computers, 37(5), 381–396.
+https://doi.org/10.1093/iwc/iwae041
+Bank of Tanzania. (2025). Annual Financial Inclusion Report 2024. Bank of Tanzania.
+Christen, P. (2012). Data matching: Concepts and techniques for record linkage, entity resolution, and duplicate
+detection. Springer. https://doi.org/10.1007/978-3-642-31164-2
+French, D., McKillop, D., & Stewart, E. (2021). Personal finance apps and low-income households. Strategic
+Change, 30(4), 367–375. https://doi.org/10.1002/jsc.2430
+GSMA. (2025). Mobile money in Tanzania. GSMA.
+Haggag, O., Pedace, A., Pan, S., & Grundy, J. (2025). An analysis of privacy regulations and user concerns of
+finance mobile applications. Information and Software Technology, 184, Article 107756.
+https://doi.org/10.1016/j.infsof.2025.107756
+### Smart_Financial_Application_Literature_Review_Short.pdf
+---PAGE 1---
+1
+SMART FINANCIAL APPLICATION
+3. Literature Review
+The growth of digital financial services has increased the use of bank accounts and mobile money for
+everyday transactions in Tanzania. GSMA (2025) reports substantial growth in mobile money accounts and
+transactions, creating a need for users to organise financial records from different providers. Personal finance
+applications can help users track income and expenditure, manage budgets and make informed financial
+decisions (French, McKillop, & Stewart, 2021).
+Managing transactions from several providers requires information to be collected and converted into a
+consistent format. The proposed application addresses this by extracting transaction details from permitted
+SMS notifications and imported records, then validating, categorising and storing them. Data matching
+techniques can also identify duplicate records and link records that refer to the same transaction (Christen,
+2012). This is important when a user transfers money between their own bank and mobile money accounts,
+because the outgoing and incoming notifications should be recognised as one internal transfer rather than
+separate income and expenditure.
+Security and privacy are essential because financial records contain sensitive personal information. Research
+on financial mobile applications highlights the need to protect users’ data and address privacy concerns
+(Haggag et al., 2025). Therefore, the proposed system uses an offline-first approach, with financial records
+stored securely on the user's Android device. By combining transaction extraction, categorisation, duplicate
+detection and reconciliation, the application aims to provide a more accurate consolidated view of personal
+financial activities.
+References
+Christen, P. (2012). Data matching: Concepts and techniques for record linkage, entity resolution, and duplicate
+detection. Springer. https://doi.org/10.1007/978-3-642-31164-2
+French, D., McKillop, D., & Stewart, E. (2021). Personal finance apps and low-income households. Strategic Change,
+30(4), 367–375. https://doi.org/10.1002/jsc.2430
+GSMA. (2025). Mobile money in Tanzania. GSMA.
+Haggag, O., Pedace, A., Pan, S., & Grundy, J. (2025). An analysis of privacy regulations and user concerns of finance
+mobile applications. Information and Software Technology, 184, Article 107756.
+https://doi.org/10.1016/j.infsof.2025.107756
+### 2023-04-01107 FYP Title Approval Certificate.pdf
+---PAGE 1---
+UNIVERSITY OF DAR ES SALAAM
+DEPARTMENT OF COMPUTER SCIENCE AND
+ENGINEERING
+FYP TITLE APPROVAL CERTIFICATE
+FOR
+CARIST, ASTRIDA ALFRED
+(2023-04-01107)
+This certificate has been awarded after the FYP title Smart
+Personal Finance Monitor has been approved by the proposed
+supervisor namely Dr. Masoud Mahundi on  26/11/2026 
+_________________
+Dr. Joseph Mushi
+FYP Coordination Team

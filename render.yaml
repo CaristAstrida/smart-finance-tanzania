@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: smart-finance-tanzania
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_FILE
+        value: /var/data/smart-finance.db
+    disk:
+      name: smart-finance-data
+      mountPath: /var/data
+      sizeGB: 1
